@@ -1,0 +1,10 @@
+django
+django-import-export
+crispy-bootstrap5
+django-extensions
+django-import-export
+django-registration-redux
+razorpay
+python-decouple
+psycopg2-binary
+django-admin-interface

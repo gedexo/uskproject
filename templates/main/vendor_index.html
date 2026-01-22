@@ -1,0 +1,138 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Dashboard
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card bg-gradient-primary card-img-holder text-white">
+            <div class="card-body">
+                <img src="{% static 'main/images/dashboard/circle.svg' %}" class="card-img-absolute" alt="circle-image">
+                <h4 class="font-weight-normal mb-3">Shops</h4>
+                <h2 class="mb-2 fw-bold">{{vendor.shop_count}} <span class="fz-14">/ {{allowed_shops}}</span></h2>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card bg-gradient-danger card-img-holder text-white">
+            <div class="card-body">
+                <img src="{% static 'main/images/dashboard/circle.svg' %}" class="card-img-absolute" alt="circle-image">
+                <h4 class="font-weight-normal mb-3">Posters</h4>
+                <h2 class="mb-2 fw-bold">{{vendor.poster_count}} <span class="fz-14">/ {{allowed_posters}}</span></h2>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col-md-4 stretch-card grid-margin">
+        <div class="card bg-gradient-success card-img-holder text-white">
+            <div class="card-body">
+                <img src="{% static 'main/images/dashboard/circle.svg' %}" class="card-img-absolute" alt="circle-image">
+                <h4 class="font-weight-normal mb-3">Subscription Status</h4>
+                <h2 class="mb-2 fw-bold">{% if has_active_subscription %}Active{% else %}Expired{% endif %}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if posters %}
+<div class="row">
+    {% for poster in posters %}
+    <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 grid-margin stretch-card">
+        <div class="card shadow bg-light">
+            <div class="card-header">
+                <div class="row align-items-center me-0">
+                    <div class="col-8">
+                        <h4 class="card-title mb-0">{{poster.title}}</h4>
+                        <p class="card-description d-none">{{poster.description}}</p>
+                    </div>
+                    <div class="col pe-0">
+                        <div class="box-border main-list-card-button ms-auto">
+                            <button type="button" class="btn h-100 w-100 modalToggler" data-bs-toggle="modal"
+                                data-bs-target="#staticBackdrop"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-image">
+                <img src="{{poster.image.url}}" class="mw-100 w-100 rounded modalImage" alt="image"
+                    style="height: 250px;object-fit: cover;object-position: top;" />
+            </div>
+            <div class="card-footer">
+                <p class="m-0">{{poster.get_aspect_ratio_display}}</p>
+                <div class="justify-content-between d-flex align-items-center flex-wrap">
+                    <a href="{{poster.get_edit_url}}" class="btn btn-sm btn-inverse-info">Edit</a>
+                    <a href="{{poster.get_delete_url}}" class="btn btn-sm btn-inverse-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% include "partials/pagination.html" %}
+
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Title
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0" id="canvasContainer">
+                <div class="canvas_container">
+                    <img id="canvas" height="400" style="width: 100%;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block custom_js %}
+<script>
+    var canvas = $("#canvas")[0];
+    function loadBaseImage(callback) {
+        var img = new Image();
+        img.src = canvas.getAttribute("data-original");
+        img.onload = function () {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            callback(ctx, img);
+        };
+    }
+</script>
+<script>
+    // Modal Toggler
+    var modal = document.getElementById("staticBackdrop");
+    var modalToggler = document.querySelectorAll(".modalToggler");
+
+    modalToggler.forEach((toggler) => {
+        toggler.addEventListener("click", () => {
+            var parent = toggler.closest(".card");
+            var title = parent.querySelector(".card-title").innerText;
+            var description = parent.querySelector(".card-description").innerText;
+            var image = parent.querySelector(".modalImage").src;
+            modal.querySelector(".modal-title").innerText = title;
+            modal.querySelector("#canvas").setAttribute("src", image);
+        });
+    });
+
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        {{vendor}}
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-3">
+                    {% if vendor.logo %}
+                    <div class="col-md-2">
+                        <div class="box text-center">
+                            <img src="{{vendor.logo.url}}" alt="logo" class="img-fluid" />
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-8">
+                        <h4 class="mb-3">{{vendor.name}}</h4>
+
+                        {% if vendor.description %}
+                        <p class="mb-1"><b>Description</b>: {{vendor.description}}</p>
+                        {% endif %}
+
+                        {% if vendor.address %}
+                        <p class="mb-1"><b>Address</b>: {{vendor.address}}</p>
+                        {% endif %}
+
+                        {% if vendor.phone %}
+                        <p class="mb-1"><b>Phone</b>: {{vendor.phone}}</p>
+                        {% endif %}
+
+                        {% if vendor.email %}
+                        <p class="mb-1"><b>Email</b>: {{vendor.email}}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if vendor.get_shops %}
+                <div class="table-responsive">
+                    <table class="table table-bordered datatable">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>User</th>
+                                <th>Vendor</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Expiry</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        {% for shop in vendor.get_shops %}
+                        <tr>
+                            <td>{{shop.name}}</td>
+                            <td>{{shop.user}}</td>
+                            <td>{{shop.vendor}}</td>
+                            <td>{{shop.phone}}</td>
+                            <td>{{shop.address}}</td>
+                            <td>{{shop.expiry_date}}</td>
+                            <td>{% if shop.is_blocked %}Blocked{% else %}Active{% endif %}</td>
+                            <td>
+                                <a href="{% url 'main:shop_edit' shop.pk %}"
+                                    class="btn btn-sm bg-inverse-primary btn-circle py-1 px-2">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% else %}
+                <p class="border-top pt-3 m-0 text-center">This vendor has no shops</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Subscriptions</h5>
+            </div>
+            {% if vendor.get_subscriptions %}
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered datatable">
+
+                        <thead>
+                            <tr>
+                                <th>Vendor</th>
+                                <th>Plan</th>
+                                <th>Max Shops</th>
+                                <th>Max Posters</th>
+                                <th>Created at</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Plan Duration</th>
+                                <th>Expiring In</th>
+                            </tr>
+                        </thead>
+                        {% for subscription in vendor.get_subscriptions %}
+                        <tr>
+                            <td>{{subscription.vendor}}</td>
+                            <td>{{subscription.plan}}</td>
+                            <td>{{subscription.plan.shop_count}}</td>
+                            <td>{{subscription.plan.posters_count}}</td>
+                            <td>{{subscription.created_at}}</td>
+                            <td>{{subscription.start_date}}</td>
+                            <td>{{subscription.end_date}}</td>
+                            <td>{{subscription.plan_duration}}</td>
+                            <td>{{subscription.expiring_in}}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% else %}
+            <p class="border-top pt-3 text-center">This vendor has no Subscriptions</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

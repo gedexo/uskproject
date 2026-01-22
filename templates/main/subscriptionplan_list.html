@@ -1,0 +1,62 @@
+{% extends "base.html" %} {% load static extras humanize %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Subscription Plans
+    </h3>
+    {% if request.user.is_superuser %}
+    <nav aria-label="breadcrumb">
+        <a href="{% url 'main:plan_new' %}" class="btn btn-sm btn-primary">Create New</a>
+    </nav>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-bordered datatable">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Validity</th>
+                                <th>Max Shops</th>
+                                <th>Max Posters</th>
+                                <th>Price</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        {% for plan in plans %}
+                        <tr>
+                            <td>{{plan.name}}</td>
+                            <td>{{plan.validity}} Days</td>
+                            <td>{{plan.shop_count}}</td>
+                            <td>{{plan.posters_count}}</td>
+                            <td>&#8377; {{plan.price|intcomma}}</td>
+                            <td>
+                                {% if request.user.is_superuser %}
+                                <a href="{% url 'main:plan_edit' plan.pk %}"
+                                    class="btn btn-sm bg-inverse-primary btn-circle py-1 px-2">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+                                {% else %}
+                                <a href="{% url 'main:checkout' plan.pk %}" class="btn btn-sm btn-gradient-primary">Purchase</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% include "partials/pagination.html" %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

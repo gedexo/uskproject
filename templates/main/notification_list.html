@@ -1,0 +1,67 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Notifications
+    </h3>
+    {% if request.user.is_staff %}
+    <nav aria-label="breadcrumb">
+        <a href="{% url 'main:notification_new' %}" class="btn btn-sm btn-primary">Create New</a>
+    </nav>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if notifications %}
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th style="max-width:70%">Title</th>
+                                {% if request.user.is_staff %}
+                                <th>Action</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        {% for notification in notifications %}
+                        <tr>
+                            <td style="max-width:70%">
+                                <div>
+                                    <strong>{{notification.title}}</strong>
+                                </div>
+                                <p>{{notification.description|urlize}}</p>
+                            </td>
+                            {% if request.user.is_staff %}
+                            <td>
+                                <a href="{{notification.get_edit_url}}"
+                                    class="btn btn-sm bg-inverse-primary btn-circle py-1 px-2">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+                                <a href="{{notification.get_delete_url}}"
+                                    class="btn btn-sm bg-inverse-danger btn-circle py-1 px-2">
+                                    <i class="mdi mdi-delete"></i>
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% else %}
+                <p>No Notifications found.</p>
+                {% endif %}
+
+                {% include "partials/pagination.html" %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header flex-wrap">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Shops
+    </h3>
+    <nav aria-label="breadcrumb">        
+        <a href="{% url 'main:shop_new' %}" class="btn btn-sm btn-primary">Create New</a>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if shops %}
+                <div class="table-responsive">
+                    <table class="table table-bordered datatable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>User</th>
+                                <!-- <th>Vendor</th> -->
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Expiry</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        {% for shop in shops %}
+                        <tr>
+                            <td>{{shop.name}}</td>
+                            <td>{{shop.user}}</td>
+                            <!-- <td>{{shop.vendor}}</td> -->
+                            <td>{{shop.phone}}</td>
+                            <td>{{shop.address}}</td>
+                            <td>{{shop.expiry_date}}</td>
+                            <td>{% if shop.is_blocked %}Blocked{% else %}Active{% endif %}</td>
+                            <td>
+                                <a href="{% url 'main:shop_edit' shop.pk %}"
+                                    class="btn btn-sm bg-inverse-primary btn-circle py-1 px-2">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% else %}
+                <p>No shops found.</p>
+                {% endif %}
+
+                {% include "partials/pagination.html" %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

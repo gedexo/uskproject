@@ -1,0 +1,46 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        {{shop}}
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-3">
+                    {% if shop.logo %}
+                    <div class="col-md-3">
+                        <div class="box">
+                            <img src="{{shop.logo.url}}" alt="logo" class="img-fluid" />
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-8">
+                        <p><b>Address</b>: {{shop.address}}</p>
+                        <p><b>Phone</b>: {{shop.phone}}</p>
+                        <p><b>Watermark Text</b>: {{shop.watermark_text}}</p>
+                        <p><b>Created At</b>: {{shop.created_at}}</p>
+                        <p><b>Updated At</b>: {{shop.updated_at}}</p>
+                        <p><b>Is Blocked</b>: {{shop.is_blocked}}</p>
+                        <p><b>Expiry Date</b>: {{shop.expiry_date}}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="thumb shadow bg-light">
+                            <img src="{{shop.watermark_image.url}}" alt="">
+                            <img src="{{shop.ad_image.url}}" alt="">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

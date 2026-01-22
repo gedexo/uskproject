@@ -1,0 +1,290 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Dashboard
+    </h3>
+    
+</div>
+
+{% if posters %}
+<div class="row">
+    {% for poster in posters %}
+    <div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 grid-margin stretch-card">
+        <div class="card shadow bg-light">
+            <div class="card-image">
+                <img src="{{poster.image.url}}" class="mw-100 w-100 rounded modalImage" alt="image"
+                    style="height: 250px;object-fit: cover;object-position: top;" />
+            </div>
+            <div class="card-body py-3">
+                <div class="row align-items-center me-0">
+                    <div class="col-8">
+                        <h4 class="card-title mb-0">{{poster.title}}</h4>
+                        <p class="card-description d-none">{{poster.description|default:""}}</p>
+                        <p class="m-0">{{poster.get_aspect_ratio_display}}</p>
+                        <input type="hidden" name="link" value="{{poster.link|default:""}}">
+                    </div>
+                    <div class="col pe-0">
+                        <div class="box-border main-list-card-button ms-auto">
+                            <button type="button" class="btn h-100 w-100 modalToggler" data-bs-toggle="modal"
+                                data-bs-target="#staticBackdrop"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if request.user.is_staff %}
+            <div class="card-footer justify-content-between d-flex">
+                <a href="{{poster.get_edit_url}}" class="btn btn-sm btn-inverse-info">Edit</a>
+                <a href="{{poster.get_delete_url}}" class="btn btn-sm btn-inverse-danger">Delete</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    {% include "partials/pagination.html" %}
+
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">
+                    Title
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <div class="" id="canvasContainer">
+                    <div class="canvas_container">
+                        <canvas id="canvas" width="400" height="400" data-original="" style="max-width: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body pt-0">
+                <small id="modalDescription" class="d-block"></small>
+                <a href="" target="_blank" class="d-none btn btn-sm btn-light mt-2">Open Link</a>
+            </div>
+
+            <div class="modal-footer border-top">
+                <div class="row w-100 align-items-center">
+                    <div class="col-8 p-0">
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input ms-0" type="checkbox" id="FooterAttributeCheck"
+                                value="option1" checked disabled />
+                            <label class="form-check-label" for="FooterAttributeCheck">Footer Attribute</label>
+                        </div>
+                        {% if shop.admin_watermark_image %}
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input ms-0" type="checkbox" id="adminWatermarkCheck"
+                                value="option1" checked disabled />
+                            <label class="form-check-label" for="adminWatermarkCheck">Admin Watermark</label>
+                        </div>
+                        {% endif %}
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input ms-0" type="checkbox" id="textWatermarkCheck"
+                                value="option2" />
+                            <label class="form-check-label" for="textWatermarkCheck">Text Watermark</label>
+                        </div>
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input ms-0" type="checkbox" id="imageWatermarkCheck"
+                                value="option2" />
+                            <label class="form-check-label" for="imageWatermarkCheck">Image Watermark</label>
+                        </div>
+                    </div>
+                    <div class="col-4 p-0">
+                        <div class="box-border main-list-card-button ms-auto">
+                            <button type="button" class="btn h-100 w-100 vertical" id="downloadBtn"></button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<input type="hidden" id="adminImage" value="{% if shop.admin_watermark_image %} {{shop.admin_watermark_image.url}} {% endif %}">
+<input type="hidden" id="attributeImage" value="{{shop.ad_image.url}}">
+<input type="hidden" id="watermarkText" value="{{shop.watermark_text}}">
+<input type="hidden" id="watermarkImage" value="{% if shop.watermark_image %}{{shop.watermark_image.url}}{% endif %}">
+<input type="hidden" id="isStaff" value="{{request.user.is_staff}}">
+<!-- src to blob  -->
+
+{% endif %}
+
+{% endblock %}
+
+{% block custom_js %}
+<script>
+    var canvas = $("#canvas")[0];
+    var footerAttributeCheck = $("#FooterAttributeCheck");
+    var textWatermarkCheck = $("#textWatermarkCheck");
+    var imageWatermarkCheck = $("#imageWatermarkCheck");
+    var adminWatermarkCheck = $("#adminWatermarkCheck");
+    var watermarkText = $("#watermarkText");
+    var attributeImage = $("#attributeImage");
+    var watermarkImage = $("#watermarkImage");
+    var adminImage = $("#adminImage");
+
+    let needWatermarkText = false;
+    let needadminImage = false;
+    let needWatermarkImage = false;
+    let needAttributeImage = true;
+    if (adminImage.val()){
+        needadminImage = true;
+    }
+
+    function clearCanvas(ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function loadBaseImage(callback) {
+        var img = new Image();
+        img.src = canvas.getAttribute("data-original");
+        img.onload = function () {
+            canvas.width = img.width;
+            canvas.height = img.height;
+            var ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            callback(ctx, img);
+        };
+    }
+
+    function drawWatermarkText(ctx) {
+        if (needWatermarkText && watermarkText.val() !== "") {
+            ctx.font = "30px Arial";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.textAlign = "center";
+            ctx.fillText(watermarkText.val(), canvas.width / 2, canvas.height / 2);
+        }
+    }
+
+    function drawAttributeImage(ctx, img) {
+        if (needAttributeImage && attributeImage.val() !== "") {
+            var attributeImg = new Image();
+            attributeImg.onload = function () {
+                canvas.height = img.height + attributeImg.height;
+                canvas.width = Math.max(img.width, attributeImg.width);
+                clearCanvas(ctx);
+                ctx.drawImage(img, 0, 0);
+
+                var scaleFactor = canvas.width / attributeImg.width;
+                var scaledHeight = attributeImg.height * scaleFactor;
+                ctx.drawImage(attributeImg, 0, img.height, canvas.width, scaledHeight);
+                drawWatermarkText(ctx);
+            };
+            attributeImg.src = attributeImage.val();
+        } else {
+            clearCanvas(ctx);
+            ctx.drawImage(img, 0, 0);
+            drawWatermarkText(ctx);
+        }
+    }
+
+    function drawWatermarkImage(ctx, img) {
+        if (needWatermarkImage && watermarkImage.val() !== "") {
+            var watermarkImg = new Image();
+            watermarkImg.onload = function () {
+                ctx.drawImage(watermarkImg, 0, 0, img.width, img.height);
+            };
+            watermarkImg.src = watermarkImage.val();
+        }
+    }
+    function drawAdminkImage(ctx, img) {
+        // console.log('needadminImage==',needadminImage)
+        // console.log('adminImage==',adminImage.val())
+        if (needadminImage && adminImage.val() !== "") {
+            var adminImg = new Image();
+            adminImg.onload = function () {
+                ctx.drawImage(adminImg, 0, 0, img.width, img.height);
+            };
+            adminImg.src = adminImage.val();
+        }
+    }
+
+    function updateImage() {
+        console.log("Rebuilding image ...");
+        needAttributeImage = footerAttributeCheck.prop("checked");
+        needWatermarkText = textWatermarkCheck.prop("checked");
+        needWatermarkImage = imageWatermarkCheck.prop("checked");
+        needadminImage = adminWatermarkCheck.prop("checked");
+
+        loadBaseImage(function (ctx, img) {
+            drawAttributeImage(ctx, img);
+            drawWatermarkImage(ctx, img);
+            drawAdminkImage(ctx, img);
+
+            $(".canvas_container").html("");
+            $(".canvas_container").append(canvas);
+        });
+    }
+
+    footerAttributeCheck.on("change", updateImage);
+    textWatermarkCheck.on("change", updateImage);
+    imageWatermarkCheck.on("change", updateImage);
+    adminWatermarkCheck.on("change", updateImage);
+
+</script>
+<script>
+    // Modal Toggler
+    var modal = document.getElementById("staticBackdrop");
+    var modalToggler = document.querySelectorAll(".modalToggler");
+
+    modalToggler.forEach((toggler) => {
+        toggler.addEventListener("click", () => {
+            var parent = toggler.closest(".card");
+            var title = parent.querySelector(".card-title").innerText;
+            var description = parent.querySelector(".card-description").innerText;
+            var image = parent.querySelector(".modalImage").src;
+            var link = parent.querySelector("input[name=link]").value;
+            modal.querySelector(".modal-title").innerText = title;
+            modal.querySelector("#modalDescription").innerText = description;
+            modal.querySelector("#canvas").setAttribute("data-original", image);
+            console.log(link);
+            if (link !== "") {
+                modal.querySelector("a").classList.remove("d-none");
+                modal.querySelector("a").setAttribute("href", link);
+            } else {
+                modal.querySelector("a").classList.add("d-none");
+            }
+            updateImage();
+        });
+    });
+
+</script>
+
+<script>
+    $('#downloadBtn').on('click', downloadImage);
+    function downloadImage() {
+        var dataURL = canvas.toDataURL("image/png");
+        var link = document.createElement('a');
+        link.href = dataURL;
+        link.download = "image.png";
+        link.click();
+    }
+</script>
+<script>
+    $(document).ready(function () {
+        if ($("#isStaff").val() == "True") {
+            $(".modal-footer").hide();
+        }
+    });
+</script>
+<script>
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+    });
+
+    document.addEventListener('touchstart', function (e) {
+        // Disable touch-and-hold context menu on some mobile browsers
+        if (e.touches.length > 1) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

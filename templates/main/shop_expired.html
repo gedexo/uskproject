@@ -1,0 +1,41 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        YOUR ACCOUNT IS EXPIRED
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-md-6 stretch-card grid-margin">
+        <div class="card">
+            <div class="card-body">
+                <h5>YOUR ACCOUNT IS EXPIRED</h5>
+                <p>
+                    We regret to inform you that your account is expired as of {{shop.expiry_date}} and no longer
+                    active. In order to
+                    reinstate access and continue utilizing our services, we kindly urge you to initiate contact with
+                    your designated vendor or service provider at your earliest convenience. They will be able to guide
+                    you through the necessary steps for account reactivation and provide you with the relevant
+                    assistance.
+                </p>
+                <p>
+                    Please consider this communication as a reminder of the importance of maintaining an active account
+                    to ensure uninterrupted access to our offerings. We value your partnership and are here to assist
+                    you in any way we can.
+                </p>
+
+                <small class="border-bottom mb-2 pb-1 mt-4 d-block fst-italic fw-bold">Your Vendor Info</small>
+                <p class="mb-1"><strong>Name</strong>: {{shop.vendor.name}}</p>
+                <p class="mb-1"><strong>Address</strong>: {{shop.vendor.address}}</p>
+                <p class="mb-1"><strong>Phone</strong>: {{shop.vendor.phone}}</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

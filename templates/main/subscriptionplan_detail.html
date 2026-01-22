@@ -1,0 +1,45 @@
+{% extends "base.html" %} {% load static extras humanize %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        {{object}}
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Validity</th>
+                                <th>Max Shops</th>
+                                <th>Max Posters</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tr>
+                            <td>{{object.name}}</td>
+                            <td>{{object.validity}} Days</td>
+                            <td>{{object.shop_count}}</td>
+                            <td>{{object.posters_count}}</td>
+                            <td>&#8377; {{object.price|intcomma}}</td>
+                            
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

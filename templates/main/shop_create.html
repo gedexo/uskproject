@@ -1,0 +1,42 @@
+{% extends "base.html" %} {% load static extras crispy_forms_tags %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Add a Shop
+    </h3>
+    
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                {% if allowed_shops <= vendor.shop_count %}
+                <p>
+                    You have exceeded your maximum shops in your plan
+                </p>
+                {% else %}
+                <form action="" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{form|crispy}}
+                    <input type="submit" value="Submit" class="btn btn-primary">
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block custom_js %}
+<script>
+if (document.getElementById("id_vendor")) {
+    var vendor = document.getElementById("id_vendor");
+    vendor.remove(0);
+    vendor.value = vendor.options[0].value;
+}
+</script>
+{% endblock %}

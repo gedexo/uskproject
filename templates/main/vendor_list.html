@@ -1,0 +1,71 @@
+{% extends "base.html" %} {% load static extras %} {% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <span class="page-title-icon bg-gradient-primary text-white me-2">
+            <i class="mdi mdi-home"></i>
+        </span>
+        Vendors
+    </h3>
+    <nav aria-label="breadcrumb">
+        <a href="{% url 'main:vendor_new' %}" class="btn btn-sm btn-primary">Create New</a>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if vendors %}
+                <div class="table-responsive">
+                    <table class="table table-bordered datatable">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>User</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Shops</th>
+                                <th>Status</th>
+                                <th>Joined Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        {% for vendor in vendors %}
+                        <tr>
+                            <td>
+                                <a href="{{vendor.get_absolute_url}}">
+                                    {% if vendor.logo %}
+                                    <img src="{{vendor.logo.url}}" alt="logo" class="me-2 p-1 shadow-sm" />
+                                    {% endif %}
+                                    {{vendor.name}}
+                                </a>
+                            </td>
+                            <td>{{vendor.user}}</td>
+                            <td>{{vendor.phone}}</td>
+                            <td>{{vendor.address}}</td>
+                            <td>{{vendor.shop_count}}</td>
+                            <td>{% if vendor.active_subscriptions %}Active{% else %}Expired{% endif %}</td>
+                            <td>{{vendor.created_at}}</td>
+                            <td>
+                                <a href="{% url 'main:vendor_edit' vendor.pk %}"
+                                    class="btn btn-sm bg-inverse-primary btn-circle py-1 px-2">
+                                    <i class="mdi mdi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+                {% else %}
+                <p>No vendors found.</p>
+                {% endif %}
+
+                {% include "partials/pagination.html" %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
